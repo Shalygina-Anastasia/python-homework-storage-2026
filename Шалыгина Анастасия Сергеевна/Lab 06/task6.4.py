@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 
 import argparse
+import re
+
 
 def find_all_matches(text, pattern):
     """
@@ -13,18 +15,7 @@ def find_all_matches(text, pattern):
     if not pattern:
         return []
 
-    matches = []
-    start_index = 0
-
-    while True:
-        index = text.find(pattern, start_index)
-        if index == -1:
-            break
-
-        matches.append(pattern)
-        start_index = index + 1
-
-    return matches
+    return re.findall(pattern, text)
 
 if __name__ == '__main__':
 
@@ -50,7 +41,6 @@ if __name__ == '__main__':
     parser.add_argument(
         '-o', '--output',
         type=str,
-        default= None,
         help = 'Путь к выходному файлу для сохранения результата (если не указан - вывод в терминал'
     )
 
@@ -69,8 +59,11 @@ if __name__ == '__main__':
     except Exception as e:
         print(f"Ошибка при чтении файла '{args.input}': {e}")
         exit()
-
-    found_matches = find_all_matches(content, args.pattern)
+    try:
+        found_matches = find_all_matches(content, args.pattern)
+    except re.error:
+        print(f"Ошибка!! Некорректный паттерн: '{args.pattern}'")
+        exit()
 
     if args.output:
         try:
