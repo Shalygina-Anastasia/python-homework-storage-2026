@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 
 import argparse
+import re
 
-SYMBOLS_TO_STRIP = ".,!?;:()[]{}\"'<>—\n\r\t"
 
 def find_lines_with_word(text, search_word):
     """
@@ -12,18 +12,8 @@ def find_lines_with_word(text, search_word):
     :param search_word: Слово для поиска.
     :return: Список строк, в которых найдено слово.
     """
-    target_word = search_word.lower()
-
-    lines = text.splitlines()
-    found_lines = []
-
-    for line in lines:
-        words = line.lower().split()
-        cleand_words = [w.strip(SYMBOLS_TO_STRIP) for w in words]
-        if target_word in cleand_words:
-            found_lines.append(line)
-
-    return found_lines
+    pattern = re.compile(rf"\b{re.escape(search_word)}\b", re.IGNORECASE)
+    return [current_line for current_line in text.splitlines() if pattern.search(current_line)]
 
 if __name__ == '__main__':
 
@@ -49,8 +39,7 @@ if __name__ == '__main__':
     parser.add_argument(
         '-o', '--output',
         type = str,
-        default = None,
-        help = 'Путь к выходному файлу для сохранения результата (если не указан - вывод в терминал'
+        help = 'Путь к выходному файлу для сохранения результата (если не указан - вывод в терминал)'
     )
 
     args = parser.parse_args()
