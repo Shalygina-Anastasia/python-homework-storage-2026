@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 
 import argparse
+import re
 
-ALLOWED_NUMBERS = set("0123456789")
+
+DATE_PATTERN = re.compile(r'(\d{4})-(\d{2})-(\d{2})')
 
 def is_valid_date(data_string):
     """
@@ -11,28 +13,18 @@ def is_valid_date(data_string):
     :param data_string: Строка с датой для проверки
     :return: True, если дата корректна, иначе False
     """
-    parts = data_string.split('-')
-
-    if len(parts) != 3:
+    matches = DATE_PATTERN.fullmatch(data_string)
+    if matches is None:
         return False
+    year = int(matches.group(1))
+    month = int(matches.group(2))
+    day = int(matches.group(3))
 
-    year_str, month_str, day_str = parts
-
-    if not all (char in ALLOWED_NUMBERS for char in month_str):
+    if not (1<= month <= 12):
         return False
-    if not all (char in ALLOWED_NUMBERS for char in day_str):
+    if not(1<= day <= 31):
         return False
-    if not all (char in ALLOWED_NUMBERS for char in year_str):
-        return False
-
-    if len(year_str) != 4 or len(day_str) != 2 or len(month_str) != 2:
-        return False
-
-    year = int(year_str)
-    month = int(month_str)
-    day = int(day_str)
-
-    if month < 1 or month > 12 or day < 1 or day > 31 or year < 0:
+    if year < 0:
         return False
 
     return True
@@ -45,13 +37,8 @@ def find_lines_with_data(text, search_date):
     :param search_date: Дата в формате YYYY-MM-DD
     :return: Список строк, в которых найдена дата
     """
-    text_lines = text.splitlines()
-    result_lines = []
-
-    for current_lines in text_lines:
-        if search_date in current_lines.split():
-            result_lines.append(current_lines)
-    return result_lines
+    pattern = re.compile(rf"\b{re.escape(search_date)}\b")
+    return [current_line for current_line in text.splitlines() if pattern.search(current_line)]
 
 if __name__ == '__main__':
 
@@ -77,7 +64,6 @@ if __name__ == '__main__':
     parser.add_argument(
         '-o', '--output',
         type = str,
-        default = None,
         help = 'Путь к выходному файлу для сохранения результата (если не указан - вывод в терминал)'
     )
 
