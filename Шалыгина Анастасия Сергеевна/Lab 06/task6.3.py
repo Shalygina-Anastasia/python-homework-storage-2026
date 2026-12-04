@@ -3,7 +3,11 @@
 import argparse
 import re
 
-
+MIN_MONTH = 1
+MAX_MONTH = 12
+MIN_DAY = 1
+MAX_DAY = 31
+MIN_YEAR = 0
 DATE_PATTERN = re.compile(r'(\d{4})-(\d{2})-(\d{2})')
 
 def is_valid_date(data_string):
@@ -20,11 +24,11 @@ def is_valid_date(data_string):
     month = int(matches.group(2))
     day = int(matches.group(3))
 
-    if not (1<= month <= 12):
+    if not (MIN_MONTH<= month <= MAX_MONTH):
         return False
-    if not(1<= day <= 31):
+    if not(MIN_DAY<= day <= MAX_DAY):
         return False
-    if year < 0:
+    if year < MIN_YEAR:
         return False
 
     return True
